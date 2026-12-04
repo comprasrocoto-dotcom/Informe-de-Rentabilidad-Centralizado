@@ -454,3 +454,10 @@ Se usó para recuperar los inventarios de 123 WOK (carga 208, 30/06–31/10, 5.3
 En "Revisar lo cargado" del CP se agregaron **Desde (mes)** y **Hasta (mes)**, junto a Marca y Tipo, y un botón
 "Quitar filtros". El cuadro "¿Qué falta por subir?" muestra solo los meses del rango (y cuenta faltantes solo ahí);
 el historial muestra las cargas cuyo periodo se cruza con el rango (la base de conversión siempre aparece).
+
+## 4 de diciembre de 2026 — Doble clic en "Guardar"
+
+Un doble clic en Guardar del CP lanzó dos cargas a la vez (cp_cargas 24 y 25, "FACTURAS DE COMPRA.xlsx",
+0,5 s de diferencia): ninguna alcanzó a reemplazar a la otra y las compras CP de noviembre quedaron dobles
+(342 filas, $111,9 M en vez de 171 filas, $56,0 M). Ahora ambas páginas de carga (marcas y CP) tienen un candado
+(`useRef`) que ignora un segundo clic mientras se guarda. La carga duplicada se debe borrar desde el historial.

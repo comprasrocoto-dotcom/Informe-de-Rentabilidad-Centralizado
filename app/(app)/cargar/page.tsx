@@ -130,8 +130,10 @@ export default function Cargar() {
     setOcupado(null);
   }
 
+  const guardando = useRef(false);
   async function guardar() {
-    if (!marcaId || !archivo) return;
+    if (!marcaId || !archivo || guardando.current) return; // evita doble clic: dos guardados a la vez duplican filas
+    guardando.current = true;
     const lista = Object.entries(lecturas).filter(([, l]) => l.res && l.res.filas.length > 0);
     const ini: Record<string, Avance> = {};
     lista.forEach(([h]) => (ini[h] = { texto: "En espera", fraccion: 0, estado: "esperando" }));
@@ -149,6 +151,7 @@ export default function Cargar() {
         setAvances((a) => ({ ...a, [hoja]: { texto: `Error: ${msg}. Puedes volver a intentarlo: se reemplaza lo cargado.`, fraccion: 0, estado: "error" } }));
       }
     }
+    guardando.current = false;
     setOcupado(null);
     await recargarCatalogos();
     await cargarHistorial();

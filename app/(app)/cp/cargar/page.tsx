@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Encabezado } from "@/components/Encabezado";
 import { useApp } from "@/components/Contexto";
 import { useCP } from "@/components/cp/ContextoCP";
@@ -84,7 +84,11 @@ export default function CargarCP() {
     } finally { setLeyendo(false); }
   };
 
+  const guardando = useRef(false);
   const guardar = async () => {
+    if (guardando.current) return; // evita doble clic: dos guardados a la vez duplican filas
+    guardando.current = true;
+    setEstado({ texto: "Empezando…", f: 0 });
     const lista = hojas.filter((h) => elegidas.has(h.hoja));
     let total = 0;
     try {
@@ -97,7 +101,7 @@ export default function CargarCP() {
     } catch (e) {
       setMensaje({ ok: false, texto: `Error al guardar: ${(e as { message?: string })?.message ?? String(e)}` });
       cargarHistorial();
-    } finally { setEstado(null); }
+    } finally { setEstado(null); guardando.current = false; }
   };
 
   const borrar = async (c: Carga) => {
