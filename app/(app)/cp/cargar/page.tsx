@@ -47,6 +47,8 @@ export default function CargarCP() {
   const [cob, setCob] = useState<CobCP | null>(null);
   const [fMarca, setFMarca] = useState<MarcaCP | "">("");
   const [fTipo, setFTipo] = useState<TipoFiltroCP | "">("");
+  const [fDesde, setFDesde] = useState(""); // YYYY-MM
+  const [fHasta, setFHasta] = useState("");
   const [eleccion, setEleccion] = useState<Eleccion>("libro");
   const [marcaForzada, setMarcaForzada] = useState<MarcaCP | "">("");
   const [modo, setModo] = useState<ModoCP>("agregar");
@@ -61,6 +63,8 @@ export default function CargarCP() {
   };
   const historialFiltrado = historial
     .filter((c) => !fTipo || c.tipo === fTipo)
+    // Fechas: la carga entra si su periodo se cruza con el rango (la base de conversión no va por fechas)
+    .filter((c) => c.tipo === "base_conversion" || !c.desde || ((!fDesde || (c.hasta ?? c.desde).slice(0, 7) >= fDesde) && (!fHasta || c.desde.slice(0, 7) <= fHasta)))
     .filter((c) => !fMarca || c.tipo === "base_conversion" || c.tipo === "costos" || (cob?.cargas ?? []).some((x) => x.c === c.id && x.m === fMarca));
   useEffect(() => { cargarHistorial(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -190,7 +194,7 @@ export default function CargarCP() {
       <div className="tarjeta mb-4 flex flex-wrap items-end gap-3 !py-3">
         <div className="mr-2">
           <h2 className="text-sm font-medium">Revisar lo cargado</h2>
-          <p className="text-xs text-texto-2">Filtra el cuadro de lo que falta y el historial por marca y tipo.</p>
+          <p className="text-xs text-texto-2">Filtra el cuadro de lo que falta y el historial por marca, tipo y meses.</p>
         </div>
         <label><span className="etiqueta">Marca</span>
           <select className="campo w-44" value={fMarca} onChange={(e) => setFMarca(e.target.value as MarcaCP | "")}>
@@ -203,10 +207,19 @@ export default function CargarCP() {
             {(["compras", "fabricaciones", "traslados", "inventarios", "costos", "base_conversion"] as TipoFiltroCP[]).map((t) => <option key={t} value={t}>{NOMBRE[t]}</option>)}
           </select>
         </label>
+        <label><span className="etiqueta">Desde (mes)</span>
+          <input type="month" className="campo w-40" value={fDesde} max={fHasta || undefined} onChange={(e) => setFDesde(e.target.value)} />
+        </label>
+        <label><span className="etiqueta">Hasta (mes)</span>
+          <input type="month" className="campo w-40" value={fHasta} min={fDesde || undefined} onChange={(e) => setFHasta(e.target.value)} />
+        </label>
+        {(fMarca || fTipo || fDesde || fHasta) && (
+          <button type="button" className="boton-sec !h-9" onClick={() => { setFMarca(""); setFTipo(""); setFDesde(""); setFHasta(""); }}>Quitar filtros</button>
+        )}
       </div>
 
       <Seccion titulo="¿Qué falta por subir?" nota="Mes a mes, por tipo y marca. Pasa el mouse sobre una casilla para ver el detalle. El mes en curso sale en gris.">
-        <CoberturaCP cob={cob} marca={fMarca || null} tipo={fTipo || null} />
+        <CoberturaCP cob={cob} marca={fMarca || null} tipo={fTipo || null} desde={fDesde} hasta={fHasta} />
       </Seccion>
 
       <Seccion titulo="Historial de cargas" nota="La columna Marca dice cuántas filas de cada carga quedaron en San Agustín y en Rocoto. Si subiste algo por error, bórralo aquí.">

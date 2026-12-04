@@ -29,11 +29,13 @@ function rango(desde: string, hasta: string) {
   return out;
 }
 
-export function CoberturaCP({ cob, marca, tipo }: { cob: CobCP | null; marca: MarcaCP | null; tipo: TipoFiltroCP | null }) {
+export function CoberturaCP({ cob, marca, tipo, desde, hasta }: { cob: CobCP | null; marca: MarcaCP | null; tipo: TipoFiltroCP | null; desde?: string; hasta?: string }) {
   if (!cob) return <p className="p-4 text-sm text-texto-2">Revisando la base…</p>;
   const mesActual = new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" }).slice(0, 7);
   const primero = [...cob.meses.map((x) => x.mes), ...cob.costos.map((x) => x.mes)].sort()[0] ?? mesActual;
-  const meses = rango(primero, mesActual);
+  // Filtro de fechas: meses entre "desde" y "hasta" (YYYY-MM); sin filtro, desde el primer dato hasta el mes en curso
+  const ini = desde || primero, fin = hasta || mesActual;
+  const meses = ini <= fin ? rango(ini, fin) : [];
   const marcas = marca ? [marca] : MARCAS;
   const tipos = TIPOS.filter((t) => !tipo || t.v === tipo);
 

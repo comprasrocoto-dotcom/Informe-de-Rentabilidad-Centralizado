@@ -448,3 +448,9 @@ desde el historial); hay que volver a subirlos.
 El importador acepta también los encabezados "claros" de las descargas de la web (Sede, Fecha, Código, Costo
 unitario, Stock a la fecha, Variación…), así cualquier carga descargada del historial se puede volver a subir.
 Se usó para recuperar los inventarios de 123 WOK (carga 208, 30/06–31/10, 5.311 filas) que se habían borrado.
+
+## 4 de diciembre de 2026 — CP: filtro de fechas en Cargar archivo
+
+En "Revisar lo cargado" del CP se agregaron **Desde (mes)** y **Hasta (mes)**, junto a Marca y Tipo, y un botón
+"Quitar filtros". El cuadro "¿Qué falta por subir?" muestra solo los meses del rango (y cuenta faltantes solo ahí);
+el historial muestra las cargas cuyo periodo se cruza con el rango (la base de conversión siempre aparece).
