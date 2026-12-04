@@ -194,7 +194,7 @@ type Columnas = Record<string, number>;
 const CAMPOS: Record<TipoHoja, Record<string, string[]>> = {
   ventas: {
     mes: ["mes"],
-    sede: ["establecimiento", "almacen"],
+    sede: ["establecimiento", "almacen", "sede"],
     tarifa: ["tarifa venta", "tarifa"],
     tipo_documento: ["tipo documento"],
     fecha: ["fecha doc", "fecha"],
@@ -211,7 +211,7 @@ const CAMPOS: Record<TipoHoja, Record<string, string[]>> = {
   },
   compras: {
     mes: ["mes"],
-    sede: ["almacen"],
+    sede: ["almacen", "sede"],
     fecha: ["fecha"],
     serie: ["serie / numero", "serie/numero"],
     tipo_documento: ["tipo documento"],
@@ -228,7 +228,7 @@ const CAMPOS: Record<TipoHoja, Record<string, string[]>> = {
   },
   inventarios: {
     mes: ["mes"],
-    sede: ["almacen"],
+    sede: ["almacen", "sede"],
     fecha: ["fecha doc", "fecha"],
     serie: ["serie / numero", "serie"],
     familia: ["familia"],
@@ -239,14 +239,14 @@ const CAMPOS: Record<TipoHoja, Record<string, string[]>> = {
     codigo: ["cod. barras", "codigo"],
     subarticulo: ["subarticulo"],
     costo_unitario: ["coste linea", "coste unitario", "costo unitario"],
-    stock_fecha: ["stock a fecha"],
-    variacion: ["variacion stock"],
+    stock_fecha: ["stock a fecha", "stock a la fecha"],
+    variacion: ["variacion stock", "variacion"],
     stock_inventario: ["stock inventario"],
     total: ["total", "costo ajuste"],
   },
   traslados: {
     mes: ["mes"],
-    sede: ["almacen"],
+    sede: ["almacen", "sede"],
     fecha: ["fecha doc", "fecha"],
     serie: ["serie / numero", "serie"],
     familia: ["familia"],

@@ -442,3 +442,9 @@ marcas y en el CP, **un conteo de inventario fechado el día 1 se guarda como ci
 Se movieron también los datos ya guardados con día 1 (ARREBATAO 01/02/2026, filas en $0, → 31/01).
 Nota: al 4/12 no hay inventarios de 123 WOK en la base (las cargas de julio–octubre y la del 01/12 fueron borradas
 desde el historial); hay que volver a subirlos.
+
+## 4 de diciembre de 2026 — Las descargas del historial se pueden volver a subir
+
+El importador acepta también los encabezados "claros" de las descargas de la web (Sede, Fecha, Código, Costo
+unitario, Stock a la fecha, Variación…), así cualquier carga descargada del historial se puede volver a subir.
+Se usó para recuperar los inventarios de 123 WOK (carga 208, 30/06–31/10, 5.311 filas) que se habían borrado.
