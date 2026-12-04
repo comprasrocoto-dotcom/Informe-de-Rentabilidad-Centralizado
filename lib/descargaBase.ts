@@ -1,6 +1,7 @@
 // Descarga de la base de datos a Excel o CSV. Lee por páginas de 1.000 filas (el tope de Supabase) y respeta
 // el acceso por marca (cada usuario solo baja lo de sus marcas).
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { PLANTILLAS } from "./plantillas";
 
 export type TablaBase = "compras" | "ventas" | "ventas_facturas" | "inventarios" | "traslados" | "rentabilidad_items";
 
@@ -16,13 +17,19 @@ export const TABLAS: Record<TablaBase, { nombre: string; hoja: string; fecha: bo
 };
 
 // Mismos encabezados que reconoce el importador (GUIA_COLUMNAS): el archivo se puede volver a subir tal cual
-export const PARA_SUBIR: Partial<Record<TablaBase, { hoja: string; cols: Col[] }>> = {
-  compras: { hoja: "Compras", cols: [["sede", "Almacén"], ["fecha", "Fecha"], ["serie", "Serie / Número"], ["tipo_documento", "Tipo Documento"], ["serie_origen", "Serie/Número Origen"], ["nif", "Nif"], ["proveedor", "Proveedor"], ["familia", "Familia"], ["centro_costos", "CC"], ["articulo", "Artículo"], ["subarticulo", "Subartículo"], ["unidades", "Uds.C"], ["valor_unitario", "Valor Unitario Con Impuesto"], ["total", "Total Neto"]] },
-  ventas: { hoja: "Ventas", cols: [["sede", "Establecimiento"], ["fecha", "Fecha Doc"], ["tarifa", "Tarifa Venta"], ["tipo_documento", "Tipo Documento"], ["familia", "Familia"], ["centro_costos", "Centro de Costos"], ["articulo", "Artículo"], ["unidades", "Uds.V"], ["subtotal", "Subtotal"], ["descuento", "Importe descuento"], ["base", "Base"], ["impuestos", "Impuestos"], ["neto", "Neto"]] },
-  inventarios: { hoja: "Inventarios", cols: [["sede", "Almacén"], ["fecha", "Fecha Doc"], ["serie", "Serie / Número"], ["familia", "Familia"], ["subfamilia", "Subfamilia"], ["centro_costos", "Centro de Costos"], ["proveedor", "Proveedor"], ["codigo", "Cód. Barras"], ["articulo", "Artículo"], ["subarticulo", "Subartículo"], ["costo_unitario", "Coste Línea"], ["stock_fecha", "Stock a Fecha"], ["variacion", "Variación Stock"], ["stock_inventario", "Stock Inventario"], ["total", "Total"]] },
-  traslados: { hoja: "Traslados", cols: [["sede", "Almacén"], ["fecha", "Fecha Doc"], ["serie", "Serie / Número"], ["tipo_documento", "Tipo Documento"], ["motivo", "Motivo Traspaso"], ["familia", "Familia"], ["centro_costos", "Centro de Costos"], ["articulo", "Artículo"], ["subarticulo", "Subartículo"], ["variacion", "Variación Stock"], ["costo_unitario", "Coste Unitario"], ["total", "Coste Variación"]] },
-  rentabilidad_items: { hoja: "Rentabilidad", cols: [["grupo", "Grupo Almacén"], ["tarifa", "Tarifa Venta"], ["familia", "Familia"], ["centro_costos", "Centro de Costos"], ["referencia", "Referencia"], ["articulo", "Artículo"], ["precio", "Precio"], ["impuesto", "Impuesto"], ["base", "Base"], ["coste", "Coste"]] },
+// Mismas columnas y orden que la plantilla oficial (lib/plantillas.ts): el archivo se puede volver a subir tal cual.
+// Se omiten las columnas que la base no guarda (p. ej. el número de factura en ventas, que se guarda aparte).
+const DE_TIPO: Partial<Record<TablaBase, keyof typeof PLANTILLAS>> = { compras: "compras", ventas: "ventas", inventarios: "inventarios", traslados: "traslados", rentabilidad_items: "rentabilidad" };
+const GUARDADAS: Partial<Record<TablaBase, string[]>> = {
+  ventas: ["sede", "fecha", "tarifa", "tipo_documento", "familia", "centro_costos", "articulo", "unidades", "subtotal", "descuento", "base", "impuestos", "neto"],
 };
+export const PARA_SUBIR: Partial<Record<TablaBase, { hoja: string; cols: Col[] }>> = Object.fromEntries(
+  (Object.keys(DE_TIPO) as TablaBase[]).map((t) => {
+    const p = PLANTILLAS[DE_TIPO[t]!];
+    const cols = p.columnas.filter((c) => c.campo && (!GUARDADAS[t] || GUARDADAS[t]!.includes(c.campo))).map((c) => [c.campo!, c.nombre] as Col);
+    return [t, { hoja: p.hoja.slice(0, 31), cols }];
+  }),
+);
 
 export type FiltroBase = { marcaId?: number | null; sedeId?: number | null; desde?: string; hasta?: string; cargaId?: number };
 type Nombres = { marca: (id: number) => string; sede: (id: number) => string };

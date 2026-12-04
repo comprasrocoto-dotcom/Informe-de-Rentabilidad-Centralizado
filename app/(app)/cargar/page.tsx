@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/Contexto";
 import { DescargarBase, descargarCarga } from "@/components/DescargarBase";
+import { PLANTILLAS, descargarPlantillaExcel } from "@/lib/plantillas";
 import { CoberturaDatos, type TipoCob } from "@/components/CoberturaDatos";
-import { GUIA_COLUMNAS, type HojaDisponible, type ResultadoHoja, type TipoHoja } from "@/lib/importador";
+import { type HojaDisponible, type ResultadoHoja, type TipoHoja } from "@/lib/importador";
 import { guardarHoja, revisarSedes, type EstadoSede, type ModoGuardado } from "@/lib/subida";
 import { fmtNum } from "@/lib/formato";
 
@@ -17,17 +18,6 @@ const NOMBRE_TIPO: Record<TipoHoja, string> = {
 };
 const ORDEN_TIPOS: TipoHoja[] = ["compras", "inventarios", "traslados", "ventas", "rentabilidad"];
 type Eleccion = TipoHoja | "libro";
-
-function descargarPlantilla(tipo: TipoHoja) {
-  const g = GUIA_COLUMNAS[tipo];
-  const contenido = "\uFEFF" + [...g.obligatorias, ...g.opcionales].join(";") + "\r\n";
-  const url = URL.createObjectURL(new Blob([contenido], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `plantilla_${tipo}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 export default function Cargar() {
   const { sb, perfil, marcas, sedes, recargarCatalogos, variasMarcas } = useApp();
@@ -280,11 +270,20 @@ export default function Cargar() {
         )}
 
         {eleccion && eleccion !== "libro" && (
-          <div className="rounded-md bg-fondo p-3 text-xs text-texto-2">
-            <b>Columnas necesarias para {NOMBRE_TIPO[eleccion]}:</b> {GUIA_COLUMNAS[eleccion].obligatorias.join(", ")}.
-            <span className="text-texto-2"> Opcionales: {GUIA_COLUMNAS[eleccion].opcionales.join(", ")}.</span>{" "}
-            Los nombres pueden variar un poco (con o sin tildes).{" "}
-            <button type="button" className="text-marca underline" onClick={() => descargarPlantilla(eleccion)}>Descargar plantilla</button>
+          <div className="rounded-md border border-linea bg-fondo p-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs text-texto-2"><b className="text-texto">Plantilla de {NOMBRE_TIPO[eleccion]}</b> · {PLANTILLAS[eleccion].descripcion}</div>
+              <button type="button" className="boton-sec !h-8 text-xs" onClick={() => descargarPlantillaExcel(eleccion)}>Descargar plantilla (Excel)</button>
+            </div>
+            <ol className="flex flex-wrap gap-1.5 text-[11px]">
+              {PLANTILLAS[eleccion].columnas.map((c, i) => (
+                <li key={c.nombre} title={`${c.que}${c.ejemplo !== "" ? ` · Ej.: ${c.ejemplo}` : ""}`}
+                  className={`rounded-sm border px-1.5 py-0.5 ${c.obligatoria ? "border-marca bg-marca-suave font-semibold text-tinta" : "border-linea bg-white text-texto-2"}`}>
+                  <span className="text-texto-3">{i + 1}.</span> {c.nombre}{c.obligatoria ? " *" : ""}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-2 text-[11px] text-texto-3">* Obligatoria. Las columnas van en este orden; los nombres pueden variar un poco (con o sin tildes). Pasa el mouse sobre una columna para ver qué va y un ejemplo.</p>
           </div>
         )}
 

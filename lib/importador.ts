@@ -2,6 +2,7 @@
 // Cada marca usa nombres de columna un poco distintos y algunos archivos traen
 // acentos dañados ("AlmacÃ©n"); aquí se normaliza todo a un formato único.
 import * as XLSX from "xlsx";
+import { PLANTILLAS } from "./plantillas";
 
 export type TipoHoja = "ventas" | "compras" | "inventarios" | "traslados" | "rentabilidad";
 
@@ -489,25 +490,10 @@ export function leerHoja(fuente: Fuente, nombreHoja: string, op: OpcionesImporta
 }
 
 /** Columnas que debe traer cada tipo de archivo (para la guía y las plantillas). */
-export const GUIA_COLUMNAS: Record<TipoHoja, { obligatorias: string[]; opcionales: string[] }> = {
-  ventas: {
-    obligatorias: ["Establecimiento", "Fecha Doc", "Artículo", "Base"],
-    opcionales: ["Tarifa Venta", "Tipo Documento", "Familia", "Centro de Costos", "Uds.V", "Subtotal", "Importe descuento", "Impuestos", "Neto"],
-  },
-  compras: {
-    obligatorias: ["Almacén", "Fecha", "Artículo", "Total Neto"],
-    opcionales: ["Serie / Número", "Tipo Documento", "Serie/Número Origen", "Nif", "Proveedor", "Familia", "CC", "Subartículo", "Uds.C", "Valor Unitario Con Impuesto"],
-  },
-  inventarios: {
-    obligatorias: ["Almacén", "Fecha Doc", "Artículo", "Total"],
-    opcionales: ["Serie / Número", "Familia", "Subfamilia", "Centro de Costos", "Proveedor", "Cód. Barras", "Subartículo", "Coste Línea", "Stock a Fecha", "Variación Stock", "Stock Inventario"],
-  },
-  traslados: {
-    obligatorias: ["Almacén", "Fecha Doc", "Artículo", "Coste Variación"],
-    opcionales: ["Serie / Número", "Familia", "Centro de Costos", "Subartículo", "Tipo Documento", "Motivo Traspaso", "Variación Stock", "Coste Unitario"],
-  },
-  rentabilidad: {
-    obligatorias: ["Artículo", "Precio", "Coste"],
-    opcionales: ["Grupo Almacén", "Tarifa Venta", "Familia", "Centro de Costos", "Referencia", "Impuesto", "Base"],
-  },
-};
+// Derivada de las plantillas oficiales (lib/plantillas.ts), en el mismo orden
+export const GUIA_COLUMNAS: Record<TipoHoja, { obligatorias: string[]; opcionales: string[] }> = Object.fromEntries(
+  (Object.keys(PLANTILLAS) as TipoHoja[]).map((t) => [t, {
+    obligatorias: PLANTILLAS[t].columnas.filter((c) => c.obligatoria).map((c) => c.nombre),
+    opcionales: PLANTILLAS[t].columnas.filter((c) => !c.obligatoria).map((c) => c.nombre),
+  }]),
+) as Record<TipoHoja, { obligatorias: string[]; opcionales: string[] }>;

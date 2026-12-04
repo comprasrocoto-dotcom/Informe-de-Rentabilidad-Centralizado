@@ -418,3 +418,17 @@ En Centro de producción → Cargar archivo:
 Estado al 18/11/2026: faltan compras de octubre (ambas) y de septiembre (Rocoto), fabricación de octubre (ambas),
 inventario de octubre (ambas) y de septiembre (Rocoto), y costos compartidos de agosto a octubre. El inventario de
 San Agustín del 30/09 tiene solo 38 renglones (julio 475, agosto 248).
+
+## 4 de diciembre de 2026 — Plantillas oficiales de carga
+
+`lib/plantillas.ts` define, para cada tipo (compras, ventas, inventarios, traslados, rentabilidad de carta), las
+columnas en orden, cuáles son obligatorias, qué va en cada una y un ejemplo. **Compras sigue exactamente el archivo
+"FACTURAS DE COMPRA"** que se seguirá enviando: Fecha, Almacén, Serie / Número, Tipo Documento,
+Serie/Número Origen, Nif, Proveedor, Familia, CC, Artículo, Subartículo, Uds.C, Valor Unitario Con Impuesto,
+Total Neto. Esa sola definición alimenta:
+- la guía en Cargar datos (columnas numeradas en orden, obligatorias resaltadas, ayuda al pasar el mouse);
+- la plantilla descargable, ahora en Excel: hoja de carga con los encabezados y hoja "Instrucciones";
+- `GUIA_COLUMNAS` del importador y la descarga "Excel para volver a subir" (mismos encabezados y orden).
+En ventas se agregó "Serie / Número" a la plantilla (con él se cuentan las facturas y el ticket promedio).
+Probado: el archivo real de 123 WOK de noviembre (2.671 filas, 4 sedes, $230.143.738) se lee completo; cada
+plantilla con su fila de ejemplo se reconoce con su tipo y se leen todas sus columnas.
