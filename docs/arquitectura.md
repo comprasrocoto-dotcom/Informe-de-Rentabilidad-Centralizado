@@ -432,3 +432,13 @@ Total Neto. Esa sola definición alimenta:
 En ventas se agregó "Serie / Número" a la plantilla (con él se cuentan las facturas y el ticket promedio).
 Probado: el archivo real de 123 WOK de noviembre (2.671 filas, 4 sedes, $230.143.738) se lee completo; cada
 plantilla con su fila de ejemplo se reconoce con su tipo y se leen todas sus columnas.
+
+## 4 de diciembre de 2026 — Conteo del día 1 = cierre del mes anterior
+
+El ERP fecha el inventario de cierre el día 1 del mes siguiente (p. ej. el de 123 WOK de noviembre llegó con
+fecha 01/12/2026), y la web lo tomaba como inventario inicial de diciembre. Decisión de la usuaria: en todas las
+marcas y en el CP, **un conteo de inventario fechado el día 1 se guarda como cierre del mes anterior**
+(`cierreDeMes()` en `lib/importador.ts`, usada por el importador de marcas y el del CP: 01/12 → 30/11).
+Se movieron también los datos ya guardados con día 1 (ARREBATAO 01/02/2026, filas en $0, → 31/01).
+Nota: al 4/12 no hay inventarios de 123 WOK en la base (las cargas de julio–octubre y la del 01/12 fueron borradas
+desde el historial); hay que volver a subirlos.

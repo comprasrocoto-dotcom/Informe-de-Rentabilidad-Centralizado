@@ -1,7 +1,7 @@
 // Lectura del archivo "Cierre de mes CP" (misma lógica del tablero cierre-de-mes-cp).
 // Hojas: Compras, Fabricaciones, Traslados_Sedes, Inventario_CP (Inv Final), Base_Conversion, Costos_Compartidos_CP.
 import * as XLSX from "xlsx";
-import { arreglarTexto, decodificarTexto, detectarSeparador, esArchivoPlano, fecha as leerFecha, normalizar, numero } from "../importador";
+import { arreglarTexto, cierreDeMes, decodificarTexto, detectarSeparador, esArchivoPlano, fecha as leerFecha, normalizar, numero } from "../importador";
 
 export type MarcaCP = "San Agustín" | "Rocoto";
 export type TipoCP = "compras" | "fabricaciones" | "traslados" | "inventarios" | "base_conversion" | "costos";
@@ -156,7 +156,8 @@ export function procesarHojaCP(nombre: string, filasCrudas: unknown[][], tipo: T
     // Marca, Fecha, Mes, Serie, Almacén, Familia, Categoría, Artículo, Unidad, Coste línea, Stock a fecha, Variación, Stock inventario, Total
     for (const r of datos) {
       const marca = marcaDe(r[0], r[4]);
-      const f = leerFecha(r[1]);
+      const f0 = leerFecha(r[1]);
+      const f = f0 ? cierreDeMes(f0) : f0;
       if (!marca || !f) { res.descartadas++; continue; }
       marcar(f);
       res.filas.push({
@@ -172,7 +173,8 @@ export function procesarHojaCP(nombre: string, filasCrudas: unknown[][], tipo: T
       iSf = indice(enc, "stock a fecha"), iV = indice(enc, "variacion stock"), iSi = indice(enc, "stock inventario"), iT = indice(enc, "total");
     for (const r of datos) {
       const marca = marcaDe(g(r, iM), g(r, iA));
-      const f = leerFecha(g(r, iF));
+      const f0 = leerFecha(g(r, iF));
+      const f = f0 ? cierreDeMes(f0) : f0;
       if (!marca || !f) { res.descartadas++; continue; }
       marcar(f);
       res.filas.push({

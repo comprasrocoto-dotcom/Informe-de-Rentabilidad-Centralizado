@@ -4,6 +4,15 @@
 import * as XLSX from "xlsx";
 import { PLANTILLAS } from "./plantillas";
 
+/** Un conteo de inventario fechado el día 1 es el cierre del mes anterior (los ERP lo fechan a las 00:00 del 1):
+ *  2026-12-01 → 2026-11-30. Decisión de la usuaria (4/12/2026), para todas las marcas y el CP. */
+export function cierreDeMes(f: string): string {
+  if (!/^\d{4}-\d{2}-01$/.test(f)) return f;
+  const d = new Date(`${f}T12:00:00Z`);
+  d.setUTCDate(0);
+  return d.toISOString().slice(0, 10);
+}
+
 export type TipoHoja = "ventas" | "compras" | "inventarios" | "traslados" | "rentabilidad";
 
 export type FilaVenta = {
@@ -358,6 +367,7 @@ export function procesarHoja(nombreHoja: string, filas: unknown[][], tipo: TipoH
     let f = fechaValidada(get(r, "fecha"), mesDeTexto(get(r, "mes")));
     if (!f && tipo === "inventarios" && op.fechaRespaldo) f = op.fechaRespaldo;
     if (!f) { omitir("Fecha vacía, futura o no válida"); continue; }
+    if (tipo === "inventarios") f = cierreDeMes(f);
     sedes.add(sede);
     marcarFecha(f);
 
