@@ -461,3 +461,8 @@ Un doble clic en Guardar del CP lanzó dos cargas a la vez (cp_cargas 24 y 25, "
 0,5 s de diferencia): ninguna alcanzó a reemplazar a la otra y las compras CP de noviembre quedaron dobles
 (342 filas, $111,9 M en vez de 171 filas, $56,0 M). Ahora ambas páginas de carga (marcas y CP) tienen un candado
 (`useRef`) que ignora un segundo clic mientras se guarda. La carga duplicada se debe borrar desde el historial.
+
+## Fase: clasificación de ventas rápida (10-dic-2026)
+- Síntoma: ROCOTO noviembre mostraba ventas base negativas y todo como "excluidas". Causa: `clasificar_ventas(5)` superó el límite de 120 s (uniones con `is not distinct from` sin hash join), por lo que `cc_negocio` quedó nulo y la carga 256 quedó con filas_guardadas = 0.
+- `clasificar_ventas` reescrita con CTE materializadas y claves `coalesce(...,'')`: 8.349 filas en 0,8 s; mismo resultado en las demás marcas (0 cambios). Solo actualiza filas que cambian.
+- `lib/subida.ts`: reintenta la clasificación una vez y, si falla, registra filas_guardadas y muestra un error claro.

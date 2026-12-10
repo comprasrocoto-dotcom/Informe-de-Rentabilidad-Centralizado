@@ -190,8 +190,17 @@ export async function guardarHoja(
       if (error) throw error;
     }
     progreso("Clasificando ventas por centro de costo…", 0.99);
-    const { error: ec } = await sb.rpc("clasificar_ventas", { p_marca: marcaId });
-    if (ec) throw ec;
+    // Si la clasificación falla, se reintenta una vez; las filas ya quedaron guardadas,
+    // así que se registra el conteo antes de avisar el error.
+    let { error: ec } = await sb.rpc("clasificar_ventas", { p_marca: marcaId });
+    if (ec) ({ error: ec } = await sb.rpc("clasificar_ventas", { p_marca: marcaId }));
+    if (ec) {
+      await sb.from("cargas").update({ filas_guardadas: hechos }).eq("id", cargaId);
+      throw new Error(
+        `Las ventas se guardaron, pero no se pudieron clasificar en Cocina/Bar (${ec.message}). ` +
+          "Sin esa clasificación el informe las cuenta como excluidas. Vuelve a subir el archivo o avisa al administrador."
+      );
+    }
   }
 
   await sb.from("cargas").update({ filas_guardadas: hechos }).eq("id", cargaId);
